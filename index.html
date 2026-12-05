@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlashLearn | Flashcard Quiz App</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--ink:#182230;--muted:#687386;--primary:#635bff;--primary2:#5148e5;--line:#e7eaf1;--soft:#efefff;--danger:#dc3545;--shadow:0 12px 35px rgba(29,39,75,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:17px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand{font-weight:800;font-size:22px;letter-spacing:-.7px}.brand span{color:var(--primary)}.tag{font-size:12px;color:var(--muted);background:#f1f2f8;padding:7px 11px;border-radius:20px}
+main{max-width:1100px;margin:35px auto;padding:0 20px}.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:25px}.welcome h1{font-size:30px;margin:0 0 7px}.welcome p{margin:0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:22px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.stat{padding:18px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:27px;margin-top:6px}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(270px,.8fr);gap:20px}.panel{padding:22px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}.panel h2{font-size:18px;margin:0}
+select,input,textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);width:100%;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--primary)}
+.card-stage{perspective:1000px;min-height:275px}.flashcard{height:275px;position:relative;transform-style:preserve-3d;transition:transform .55s;cursor:pointer}.flashcard.flipped{transform:rotateY(180deg)}.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;background:linear-gradient(135deg,#6962ff,#8d68f5);color:#fff;box-shadow:0 15px 35px rgba(99,91,255,.22)}.face.back{transform:rotateY(180deg);background:linear-gradient(135deg,#159d88,#35b99b)}.face small{opacity:.8;text-transform:uppercase;letter-spacing:1.5px;font-size:11px}.face h3{font-size:25px;line-height:1.35;margin:18px 0;max-width:600px}.face p{font-size:13px;opacity:.85;margin:0}
+.controls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:650;cursor:pointer;transition:.2s}.btn:hover{transform:translateY(-1px)}.primary{background:var(--primary);color:#fff}.primary:hover{background:var(--primary2)}.secondary{background:var(--soft);color:var(--primary)}.outline{background:#fff;border:1px solid var(--line);color:var(--ink)}.danger{background:#fff0f1;color:var(--danger)}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.counter{color:var(--muted);font-size:13px;min-width:70px;text-align:center}.progress{height:7px;background:#eeeef5;border-radius:20px;overflow:hidden;margin-top:18px}.progress div{height:100%;width:0;background:var(--primary);transition:width .3s}
+.form-group{margin-bottom:13px}.form-group label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}.form-panel{margin-top:20px}.form-actions{display:flex;gap:8px;flex-wrap:wrap}
+.list{display:flex;flex-direction:column;gap:10px;max-height:380px;overflow:auto}.list-item{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}.list-item strong{font-size:13px;display:block}.list-item small{color:var(--muted)}.list-actions{display:flex;gap:5px}.icon-btn{border:0;background:#f2f3f8;border-radius:8px;padding:7px 9px;cursor:pointer}.empty{text-align:center;color:var(--muted);padding:30px 10px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:22px}.welcome{align-items:flex-start;flex-direction:column}.welcome h1{font-size:25px}main{margin-top:25px}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="brand">Flash<span>Learn</span> ✦</div><div class="tag">CodeAlpha Internship Project</div></header>
+<main>
+  <section class="welcome">
+    <div><h1>Learn something new.</h1><p>Practice, remember, and track your progress one card at a time.</p></div>
+    <button class="btn primary" id="newCardTop">＋ Add flashcard</button>
+  </section>
+  <section class="stats">
+    <div class="stat"><small>Total flashcards</small><strong id="totalStat">0</strong></div>
+    <div class="stat"><small>Current card</small><strong id="currentStat">0 / 0</strong></div>
+    <div class="stat"><small>Cards viewed</small><strong id="viewedStat">0</strong></div>
+  </section>
+  <section class="layout">
+    <div>
+      <div class="panel">
+        <div class="panel-head"><h2>Study cards</h2><select id="categoryFilter" style="max-width:160px"><option value="All">All categories</option></select></div>
+        <div class="card-stage">
+          <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="Flashcard. Activate to flip.">
+            <div class="face front"><small>Question</small><h3 id="questionText">Welcome to FlashLearn!</h3><p>Click “Show Answer” to reveal the answer</p></div>
+            <div class="face back"><small>Answer</small><h3 id="answerText">Your answer will appear here.</h3><p>Click “Show Question” to go back</p></div>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="btn outline" id="prevBtn">← Previous</button>
+          <span class="counter" id="counter">0 of 0</span>
+          <button class="btn outline" id="nextBtn">Next →</button>
+        </div>
+        <div class="controls">
+          <button class="btn primary" id="flipBtn">Show Answer</button>
+          <button class="btn secondary" id="shuffleBtn">↻ Shuffle</button>
+        </div>
+        <div class="progress"><div id="progressBar"></div></div>
+      </div>
+      <div class="panel form-panel" id="formPanel">
+        <div class="panel-head"><h2 id="formTitle">Add a flashcard</h2><span class="tag">Customize your deck</span></div>
+        <form id="cardForm">
+          <div class="form-group"><label for="questionInput">Question</label><textarea id="questionInput" rows="2" placeholder="Enter your question..." required maxlength="250"></textarea></div>
+          <div class="form-group"><label for="answerInput">Answer</label><textarea id="answerInput" rows="2" placeholder="Enter the answer..." required maxlength="500"></textarea></div>
+          <div class="form-group"><label for="categoryInput">Category</label><input id="categoryInput" placeholder="e.g. Science, Biology, History" maxlength="40" value="General"></div>
+          <div class="form-actions"><button class="btn primary" type="submit" id="saveBtn">＋ Add card</button><button class="btn outline" type="button" id="cancelEdit" hidden>Cancel edit</button></div>
+        </form>
+      </div>
+    </div>
+    <aside class="panel">
+      <div class="panel-head"><h2>Your flashcards</h2></div>
+      <input id="searchInput" placeholder="Search questions..." aria-label="Search questions" style="margin-bottom:14px">
+      <div class="list" id="cardList"></div>
+    </aside>
+  </section>
+</main>
+<footer>FlashLearn · Built with HTML, CSS & JavaScript · CodeAlpha App Development</footer>
+<script>
+const starterCards = [
+ {id:1,question:"What is the powerhouse of the cell?",answer:"The mitochondrion, which produces most of the cell's ATP.",category:"Biology"},
+ {id:2,question:"What does DNA stand for?",answer:"Deoxyribonucleic acid.",category:"Biology"},
+ {id:3,question:"What is the basic unit of life?",answer:"The cell is the basic structural and functional unit of life.",category:"Biology"},
+ {id:4,question:"What is photosynthesis?",answer:"The process by which plants use light energy to convert carbon dioxide and water into sugars and oxygen.",category:"Science"},
+ {id:5,question:"What is the chemical symbol for water?",answer:"H₂O.",category:"Chemistry"}
+];
+const $ = id => document.getElementById(id);
+let cards = JSON.parse(localStorage.getItem("flashlearn_cards") || "null") || starterCards;
+let active = 0, flipped = false, editingId = null;
+let viewed = new Set();
+function save(){localStorage.setItem("flashlearn_cards",JSON.stringify(cards));}
+function filtered(){const cat=$("categoryFilter").value;return cards.filter(c=>cat==="All"||c.category===cat);}
+function currentCards(){return filtered();}
+function update(){
+ const deck=currentCards(); if(active>=deck.length) active=Math.max(0,deck.length-1);
+ const card=deck[active]; $("flashcard").classList.toggle("flipped",flipped);
+ $("questionText").textContent=card?card.question:"No flashcards in this category yet.";
+ $("answerText").textContent=card?card.answer:"Add a flashcard to get started.";
+ $("counter").textContent=deck.length?`${active+1} of ${deck.length}`:"0 of 0";
+ $("currentStat").textContent=deck.length?`${active+1} / ${deck.length}`:"0 / 0";
+ $("totalStat").textContent=cards.length; $("viewedStat").textContent=viewed.size;
+ $("prevBtn").disabled=!deck.length||active===0; $("nextBtn").disabled=!deck.length||active===deck.length-1;
+ $("flipBtn").textContent=flipped?"Show Question":"Show Answer";
+ $("progressBar").style.width=deck.length?`${((active+1)/deck.length)*100}%`:"0%";
+ renderList(); renderCategories();
+}
+function renderCategories(){
+ const select=$("categoryFilter"),old=select.value;
+ const cats=[...new Set(cards.map(c=>c.category).filter(Boolean))].sort();
+ select.innerHTML='<option value="All">All categories</option>'+cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+ select.value=cats.includes(old)?old:"All";
+}
+function renderList(){
+ const term=$("searchInput").value.toLowerCase();
+ const visible=cards.filter(c=>(c.question+" "+c.answer+" "+c.category).toLowerCase().includes(term));
+ $("cardList").innerHTML=visible.length?visible.map(c=>`<div class="list-item"><div><strong>${escapeHtml(c.question.length>48?c.question.slice(0,48)+"…":c.question)}</strong><small>${escapeHtml(c.category)}</small></div><div class="list-actions"><button class="icon-btn" title="Study this card" data-action="study" data-id="${c.id}">▶</button><button class="icon-btn" title="Edit" data-action="edit" data-id="${c.id}">✎</button><button class="icon-btn" title="Delete" data-action="delete" data-id="${c.id}">✕</button></div></div>`).join(""):'<div class="empty">No cards found. Add your first flashcard!</div>';
+}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function flip(){if(!currentCards().length)return;flipped=!flipped;if(flipped){const c=currentCards()[active];if(c)viewed.add(c.id)}update();}
+function move(step){const deck=currentCards();if(!deck.length)return;active=Math.min(deck.length-1,Math.max(0,active+step));flipped=false;const c=deck[active];if(c)viewed.add(c.id);update();}
+$("flipBtn").addEventListener("click",flip);$("flashcard").addEventListener("click",flip);
+$("flashcard").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip();}});
+$("prevBtn").addEventListener("click",()=>move(-1));$("nextBtn").addEventListener("click",()=>move(1));
+$("categoryFilter").addEventListener("change",()=>{active=0;flipped=false;update()});
+$("searchInput").addEventListener("input",renderList);
+$("shuffleBtn").addEventListener("click",()=>{const deck=currentCards();if(deck.length<2)return;const current=deck[active];for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}active=0;flipped=false;update();});
+function resetForm(){editingId=null;$("cardForm").reset();$("categoryInput").value="General";$("formTitle").textContent="Add a flashcard";$("saveBtn").textContent="＋ Add card";$("cancelEdit").hidden=true;}
+$("cardForm").addEventListener("submit",e=>{
+ e.preventDefault();const question=$("questionInput").value.trim(),answer=$("answerInput").value.trim(),category=$("categoryInput").value.trim()||"General";
+ if(!question||!answer)return;
+ if(editingId!==null){const i=cards.findIndex(c=>c.id===editingId);if(i>=0)cards[i]={...cards[i],question,answer,category};}
+ else cards.push({id:Date.now(),question,answer,category});
+ save();resetForm();active=0;flipped=false;update();
+});
+$("cancelEdit").addEventListener("click",resetForm);
+$("newCardTop").addEventListener("click",()=>{$("questionInput").focus();$("formPanel").scrollIntoView({behavior:"smooth",block:"center"});});
+$("cardList").addEventListener("click",e=>{
+ const btn=e.target.closest("button[data-action]");if(!btn)return;
+ const id=Number(btn.dataset.id),action=btn.dataset.action,c=cards.find(x=>x.id===id);if(!c)return;
+ if(action==="study"){const deck=currentCards();active=Math.max(0,deck.findIndex(x=>x.id===id));flipped=false;update();window.scrollTo({top:0,behavior:"smooth"});}
+ if(action==="edit"){$("questionInput").value=c.question;$("answerInput").value=c.answer;$("categoryInput").value=c.category;editingId=id;$("formTitle").textContent="Edit flashcard";$("saveBtn").textContent="Save changes";$("cancelEdit").hidden=false;$("formPanel").scrollIntoView({behavior:"smooth",block:"center"});}
+ if(action==="delete"){if(confirm("Delete this flashcard?")){cards=cards.filter(x=>x.id!==id);viewed.delete(id);save();active=0;flipped=false;update();if(editingId===id)resetForm();}}
+});
+update();
+</script>
+</body>
+</html>
